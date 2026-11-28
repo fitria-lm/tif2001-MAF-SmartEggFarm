@@ -1,3 +1,4 @@
+import { isPakan } from "./pengeluaran";
 export const BAHAN_PAKAN = ["Jagung", "Konsentrat", "Dedak"];
 export const BATAS_MENIPIS_AWAL = 100; // Kg
 
@@ -75,3 +76,24 @@ export const stokMasukAman = (stokMasukBaru, transaksi) => {
   const tersedia = hitungStokTersedia(stokMasukBaru, transaksi);
   return BAHAN_PAKAN.every((nama) => tersedia[nama] >= 0);
 };
+
+// Mengubah daftar pengeluaran menjadi daftar stok masuk.
+// Hanya kategori Pakan dengan jenis bahan yang dikenal yang dihitung.
+// Satu pengeluaran = satu bahan, bentuk hasil mengikuti stok masuk lama:
+// { id, tanggal, keterangan, bahan: { Jagung: 300 } }
+export const pengeluaranKeStokMasuk = (daftarPengeluaran) =>
+  daftarPengeluaran
+    .filter(
+      (item) => isPakan(item.kategori) && BAHAN_PAKAN.includes(item.bahan),
+    )
+    .map((item) => ({
+      id: item.id,
+      tanggal: item.tanggal,
+      keterangan: item.keterangan,
+      bahan: { [item.bahan]: Number(item.jumlahKg) || 0 },
+    }));
+
+// Apakah daftar pengeluaran (setelah diedit/dihapus) masih cukup
+// untuk menutup semua penjualan yang sudah tercatat?
+export const pengeluaranAman = (daftarPengeluaran, transaksi) =>
+  stokMasukAman(pengeluaranKeStokMasuk(daftarPengeluaran), transaksi);
