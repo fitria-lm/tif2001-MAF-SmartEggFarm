@@ -1,14 +1,20 @@
 import { useMemo, useState } from "react";
 import { StokContext } from "./stok_context";
-import { stokMasukAwal, hitungStokTersedia } from "../utils/stok_pakan";
+import { usePengeluaran } from "./pengeluaran_context";
+import {
+  hitungStokTersedia,
+  pengeluaranKeStokMasuk,
+} from "../utils/stok_pakan";
 import { transaksiAwal } from "../utils/penjualan_lainnya";
 
-// Menyimpan data yang dipakai bersama oleh beberapa halaman:
-// stok masuk (halaman Pakan) dan transaksi penjualan (Penjualan Lainnya).
-// Nanti bagian ini diganti dengan data dari backend.
+// Stok masuk tidak lagi disimpan sendiri: diturunkan dari pengeluaran
+// kategori Pakan (Operasional > Pengeluaran). Yang disimpan di sini hanya
+// transaksi penjualan. Nanti bagian ini diganti dengan data dari backend.
 export default function StokProvider({ children }) {
-  const [stokMasuk, setStokMasuk] = useState(stokMasukAwal);
+  const { daftar } = usePengeluaran();
   const [transaksi, setTransaksi] = useState(transaksiAwal);
+
+  const stokMasuk = useMemo(() => pengeluaranKeStokMasuk(daftar), [daftar]);
 
   const stokTersedia = useMemo(
     () => hitungStokTersedia(stokMasuk, transaksi),
@@ -16,7 +22,7 @@ export default function StokProvider({ children }) {
   );
 
   const value = useMemo(
-    () => ({ stokMasuk, setStokMasuk, transaksi, setTransaksi, stokTersedia }),
+    () => ({ stokMasuk, transaksi, setTransaksi, stokTersedia }),
     [stokMasuk, transaksi, stokTersedia],
   );
 
