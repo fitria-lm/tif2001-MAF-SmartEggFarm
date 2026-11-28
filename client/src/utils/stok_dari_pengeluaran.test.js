@@ -4,6 +4,8 @@ import {
   pengeluaranAman,
   pengeluaranKeStokMasuk,
 } from "./stok_pakan";
+import { pengeluaranAwal } from "./pengeluaran";
+import { transaksiAwal } from "./penjualan_lainnya";
 
 const daftar = [
   {
@@ -94,5 +96,20 @@ describe("pengeluaranAman", () => {
       item.id === 1 ? { ...item, jumlahKg: 100 } : item,
     );
     expect(pengeluaranAman(pas, transaksi)).toBe(true);
+  });
+});
+
+describe("data dummy", () => {
+  it("pembelian dummy cukup untuk menutup penjualan dummy", () => {
+    expect(pengeluaranAman(pengeluaranAwal, transaksiAwal)).toBe(true);
+  });
+
+  it("stok tersedia dummy sesuai hitungan", () => {
+    const stokMasuk = pengeluaranKeStokMasuk(pengeluaranAwal);
+    expect(hitungStokTersedia(stokMasuk, transaksiAwal)).toEqual({
+      Jagung: 250,
+      Konsentrat: 100,
+      Dedak: 130,
+    });
   });
 });
