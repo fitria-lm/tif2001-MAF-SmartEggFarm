@@ -113,3 +113,22 @@ describe("data dummy", () => {
     });
   });
 });
+
+describe("pengaman edit dan hapus pengeluaran", () => {
+  it("menolak menghapus pembelian jagung yang sudah terjual", () => {
+    const tanpaJagung = pengeluaranAwal.filter((item) => item.id !== 1);
+    expect(pengeluaranAman(tanpaJagung, transaksiAwal)).toBe(false);
+  });
+
+  it("menolak mengurangi jumlah jagung di bawah yang terjual", () => {
+    const diubah = pengeluaranAwal.map((item) =>
+      item.id === 1 ? { ...item, jumlahKg: 40 } : item,
+    );
+    expect(pengeluaranAman(diubah, transaksiAwal)).toBe(false);
+  });
+
+  it("mengizinkan menghapus pengeluaran non-pakan", () => {
+    const tanpaVaksin = pengeluaranAwal.filter((item) => item.id !== 3);
+    expect(pengeluaranAman(tanpaVaksin, transaksiAwal)).toBe(true);
+  });
+});
