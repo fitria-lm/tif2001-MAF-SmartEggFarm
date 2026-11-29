@@ -120,23 +120,23 @@ describe("buatId", () => {
   });
 
   it("memakai id terbesar + 1", () => {
-    expect(buatId(pengeluaranAwal)).toBe(6);
+    expect(buatId(pengeluaranAwal)).toBe(7); // DIUBAH (dulu 6)
   });
 });
 
 describe("filterPengeluaran", () => {
   it("tanpa filter mengembalikan semua data", () => {
-    expect(filterPengeluaran(pengeluaranAwal)).toHaveLength(5);
+    expect(filterPengeluaran(pengeluaranAwal)).toHaveLength(6); // DIUBAH (dulu 5)
   });
 
   it("memfilter per kategori", () => {
     const hasil = filterPengeluaran(pengeluaranAwal, { kategori: "Pakan" });
-    expect(hasil).toHaveLength(2);
+    expect(hasil).toHaveLength(3); // DIUBAH (dulu 2)
     expect(hasil.every((item) => item.kategori === "Pakan")).toBe(true);
   });
 
   it("memfilter per bulan", () => {
-    expect(filterPengeluaran(pengeluaranAwal, { bulan: "2026-11" })).toHaveLength(5);
+    expect(filterPengeluaran(pengeluaranAwal, { bulan: "2026-11" })).toHaveLength(6); // DIUBAH (dulu 5)
     expect(filterPengeluaran(pengeluaranAwal, { bulan: "2026-10" })).toHaveLength(0);
   });
 
@@ -152,7 +152,7 @@ describe("filterPengeluaran", () => {
 describe("urutkanTerbaru", () => {
   it("mengurutkan tanggal terbaru lebih dulu", () => {
     const hasil = urutkanTerbaru(pengeluaranAwal);
-    expect(hasil.map((item) => item.id)).toEqual([5, 4, 3, 2, 1]);
+    expect(hasil.map((item) => item.id)).toEqual([5, 4, 6, 3, 2, 1]); // DIUBAH
   });
 
   it("tanggal sama diurutkan dari id terbesar", () => {
@@ -172,7 +172,7 @@ describe("urutkanTerbaru", () => {
 
 describe("totalPengeluaran", () => {
   it("menjumlahkan semua nominal", () => {
-    expect(totalPengeluaran(pengeluaranAwal)).toBe(4070000);
+    expect(totalPengeluaran(pengeluaranAwal)).toBe(4595000); // DIUBAH (dulu 4070000)
   });
 
   it("0 untuk daftar kosong", () => {
@@ -184,25 +184,27 @@ describe("totalPerKategori", () => {
   it("menjumlahkan per kategori dan semua kategori selalu ada", () => {
     const hasil = totalPerKategori(pengeluaranAwal);
     expect(Object.keys(hasil)).toEqual(KATEGORI);
-    expect(hasil["Pakan"]).toBe(2700000);
+    expect(hasil["Pakan"]).toBe(3225000); // DIUBAH (dulu 2700000)
     expect(hasil["Obat/Vaksin"]).toBe(350000);
     expect(hasil["Listrik/Air"]).toBe(420000);
     expect(hasil["Perawatan Kandang"]).toBe(600000);
     expect(hasil["Lainnya"]).toBe(0);
   });
 });
+
 describe("stokMasukPerBahan", () => {
   it("menjumlahkan Kg pakan per bahan dari kategori Pakan saja", () => {
     expect(stokMasukPerBahan(pengeluaranAwal)).toEqual({
       Jagung: 300,
       Konsentrat: 100,
+      Dedak: 150, // DIUBAH (baris baru)
     });
   });
 
   it("menggabungkan beberapa pembelian bahan yang sama", () => {
     const daftar = [
       ...pengeluaranAwal,
-      { id: 6, tanggal: "2026-11-20", kategori: "Pakan", keterangan: "Beli jagung", nominal: 500000, bahan: "Jagung", jumlahKg: 100 },
+      { id: 7, tanggal: "2026-11-20", kategori: "Pakan", keterangan: "Beli jagung", nominal: 500000, bahan: "Jagung", jumlahKg: 100 }, // DIUBAH (id 6 jadi 7)
     ];
     expect(stokMasukPerBahan(daftar).Jagung).toBe(400);
   });

@@ -58,6 +58,15 @@ export const pengeluaranAwal = [
     bahan: null,
     jumlahKg: null,
   },
+    {
+    id: 6,
+    tanggal: "2026-11-10",
+    kategori: "Pakan",
+    keterangan: "Beli dedak",
+    nominal: 525000,
+    bahan: "Dedak",
+    jumlahKg: 150,
+  },
 ];
 
 export function isPakan(kategori) {

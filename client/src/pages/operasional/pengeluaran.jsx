@@ -4,11 +4,14 @@ import PengeluaranForm from "../../components/pengeluaran_form";
 import PengeluaranFilter from "../../components/pengeluaran_filter";
 import PengeluaranTable from "../../components/pengeluaran_table";
 import { usePengeluaran } from "../../context/pengeluaran_context";
+import { useStok } from "../../context/stok_context";
 import { formatRupiah } from "../../utils/format";
 import { filterPengeluaran, totalPengeluaran } from "../../utils/pengeluaran";
+import { pengeluaranAman } from "../../utils/stok_pakan";
 
 export default function Pengeluaran() {
   const { daftar, tambah, ubah, hapus } = usePengeluaran();
+  const { transaksi, pakanHarian } = useStok();
   const [dataEdit, setDataEdit] = useState(null);
   const [kategori, setKategori] = useState("");
   const [bulan, setBulan] = useState("");
@@ -18,6 +21,14 @@ export default function Pengeluaran() {
 
   function handleSimpan(data) {
     if (data.id) {
+      // Edit: stok pakan tidak boleh jadi lebih kecil dari yang sudah terjual
+      const daftarBaru = daftar.map((d) => (d.id === data.id ? data : d));
+      if (!pengeluaranAman(daftarBaru, transaksi, pakanHarian)) {
+        window.alert(
+          "Perubahan ini membuat stok pakan lebih kecil dari jumlah yang sudah terjual di Penjualan Lainnya.",
+        );
+        return;
+      }
       ubah(data);
       setDataEdit(null);
     } else {
@@ -31,6 +42,13 @@ export default function Pengeluaran() {
   }
 
   function handleHapus(row) {
+    const daftarBaru = daftar.filter((d) => d.id !== row.id);
+    if (!pengeluaranAman(daftarBaru, transaksi, pakanHarian)) {
+      window.alert(
+        "Data ini tidak bisa dihapus karena pakannya sudah terjual di Penjualan Lainnya.",
+      );
+      return;
+    }
     if (!window.confirm(`Hapus pengeluaran "${row.keterangan}"?`)) return;
     hapus(row.id);
     if (dataEdit?.id === row.id) setDataEdit(null);
