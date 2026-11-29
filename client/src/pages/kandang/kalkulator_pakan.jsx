@@ -2,14 +2,18 @@ import { useMemo, useState } from "react";
 import PakanInput from "../../components/pakan_input";
 import PakanHasil from "../../components/pakan_hasil";
 import { hitungPakan } from "../../utils/hitung_pakan";
+import { BAHAN_PAKAN } from "../../utils/stok_pakan";
 
-let nextId = 1;
-const bahanBaru = (nama = "") => ({ id: nextId++, nama, persen: "", harga: "" });
-
+// Bahan dikunci sesuai BAHAN_PAKAN (Jagung, Konsentrat, Dedak)
 const formAwal = () => ({
   kebutuhanGram: "",
   jumlahAyam: "",
-  bahan: [bahanBaru("Jagung"), bahanBaru("Konsentrat"), bahanBaru("Dedak")],
+  bahan: BAHAN_PAKAN.map((nama) => ({
+    id: nama,
+    nama,
+    persen: "",
+    harga: "",
+  })),
 });
 
 export default function KalkulatorPakan() {
@@ -27,15 +31,6 @@ export default function KalkulatorPakan() {
       bahan: prev.bahan.map((b) => (b.id === id ? { ...b, [field]: value } : b)),
     }));
 
-  const tambahBahan = () =>
-    setForm((prev) => ({ ...prev, bahan: [...prev.bahan, bahanBaru()] }));
-
-  const hapusBahan = (id) =>
-    setForm((prev) => ({
-      ...prev,
-      bahan: prev.bahan.filter((b) => b.id !== id),
-    }));
-
   return (
     <div className="grid gap-6 md:grid-cols-[minmax(280px,380px)_1fr] md:items-start">
       <PakanInput
@@ -44,8 +39,6 @@ export default function KalkulatorPakan() {
         persenValid={hasil.persenValid}
         onField={ubahField}
         onBahan={ubahBahan}
-        onTambah={tambahBahan}
-        onHapus={hapusBahan}
         onReset={() => setForm(formAwal())}
       />
       <PakanHasil hasil={hasil} />

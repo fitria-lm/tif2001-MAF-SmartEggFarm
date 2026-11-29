@@ -16,8 +16,6 @@ export default function PakanInput({
   persenValid,
   onField,
   onBahan,
-  onTambah,
-  onHapus,
   onReset,
 }) {
   return (
@@ -59,23 +57,7 @@ export default function PakanInput({
               key={b.id}
               className="space-y-2 rounded-2xl border border-[#ACC695] p-3"
             >
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  placeholder="Jenis bahan (mis. Jagung)"
-                  className={inputClass}
-                  value={b.nama}
-                  onChange={(e) => onBahan(b.id, "nama", e.target.value)}
-                />
-                <button
-                  type="button"
-                  aria-label="Hapus bahan"
-                  onClick={() => onHapus(b.id)}
-                  className="shrink-0 rounded-full border border-red-600 px-3 text-xs font-medium text-red-600 hover:bg-red-600 hover:text-white"
-                >
-                  ✕
-                </button>
-              </div>
+              <p className="text-sm font-semibold text-black">{b.nama}</p>
               <div className="grid grid-cols-2 gap-2">
                 <Field label="Persentase (%)">
                   <input
@@ -105,14 +87,6 @@ export default function PakanInput({
             </li>
           ))}
         </ul>
-
-        <button
-          type="button"
-          onClick={onTambah}
-          className="mt-2 w-full rounded-full border border-[#3E7642] py-1.5 text-xs font-semibold uppercase tracking-wide text-[#3E7642] hover:bg-[#3E7642] hover:text-white"
-        >
-          + Tambah Bahan
-        </button>
 
         <p
           className={`mt-2 pl-2 text-xs ${
