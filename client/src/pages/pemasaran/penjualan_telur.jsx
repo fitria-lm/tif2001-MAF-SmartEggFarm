@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Tabs from "../../components/tabs";
 import OrderTelurForm from "../../components/order_telur_form";
+import SelesaiOrder from "../../components/selesai_order";
 import AntreanOrder from "../../components/antrean_order";
 import {
   antreanAwal,
@@ -78,7 +79,7 @@ export default function PenjualanTelur() {
     {
       key: "selesai",
       label: "Data Order Selesai",
-      content: <p>{selesai.length} order selesai (tabel menyusul).</p>,
+      content: <SelesaiOrder selesai={selesai} />,
     },
   ];
 
