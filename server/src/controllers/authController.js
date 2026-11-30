@@ -29,7 +29,7 @@ const register = async (req, res) => {
     const passwordHash = await bcrypt.hash(password, 10);
 
     await pool.query(
-      `INSERT INTO users (nama, username, password_hash)
+      `INSERT INTO users (nama, username, password)
        VALUES ($1, $2, $3)`,
       [nama.trim(), usernameNormal, passwordHash]
     );
@@ -57,13 +57,13 @@ const login = async (req, res) => {
     }
 
     const result = await pool.query(
-      "SELECT id, nama, username, password_hash FROM users WHERE username = $1",
+      "SELECT id, nama, username, password FROM users WHERE username = $1",
       [username.trim().toLowerCase()]
     );
 
     const user = result.rows[0];
 
-    if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+    if (!user || !(await bcrypt.compare(password, user.password))) {
       return res.status(401).json({
         message: "Username atau password salah"
       });

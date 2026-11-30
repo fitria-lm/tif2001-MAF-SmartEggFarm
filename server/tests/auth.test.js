@@ -52,7 +52,7 @@ describe("Auth API", () => {
   test("login: berhasil menerbitkan token JWT berlaku 24 jam", async () => {
     const hash = await bcrypt.hash("password123", 10);
     pool.query.mockResolvedValueOnce({
-      rows: [{ id: "1", nama: "Mea", username: "mea@test.com", password_hash: hash }],
+      rows: [{ id: "1", nama: "Mea", username: "mea@test.com", password: hash }],
     });
 
     const res = await request(app)
@@ -68,7 +68,7 @@ describe("Auth API", () => {
   test("login: password salah mengembalikan 401", async () => {
     const hash = await bcrypt.hash("benar12345", 10);
     pool.query.mockResolvedValueOnce({
-      rows: [{ id: "1", username: "mea@test.com", password_hash: hash }],
+      rows: [{ id: "1", username: "mea@test.com", password: hash }],
     });
     const res = await request(app)
       .post("/api/v1/auth/login")
@@ -87,7 +87,7 @@ describe("Auth API", () => {
   test("login: JWT_SECRET tidak ada mengembalikan 500", async () => {
     const hash = await bcrypt.hash("password123", 10);
     pool.query.mockResolvedValueOnce({
-      rows: [{ id: "1", username: "mea@test.com", password_hash: hash }],
+      rows: [{ id: "1", username: "mea@test.com", password: hash }],
     });
     delete process.env.JWT_SECRET;
     const res = await request(app)
