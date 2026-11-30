@@ -24,8 +24,12 @@ const menus = [
     ],
   },  {
     label: "Operasional",
-    to: "/operasional/pengeluaran",
+    to: "/operasional",
     icon: UserSearch,
+    children: [
+      { label: "Pengeluaran", to: "/operasional/pengeluaran" },
+      { label: "Pendaftaran Akun", to: "/operasional/pendaftaran-akun" },
+    ],
   },
 ];
 
