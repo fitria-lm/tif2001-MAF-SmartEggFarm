@@ -8,6 +8,7 @@ import Pakan from "./pages/kandang/pakan";
 import PenjualanTelur from "./pages/pemasaran/penjualan_telur";
 import PenjualanLainnya from "./pages/pemasaran/penjualan_lainnya";
 import Pengeluaran from "./pages/operasional/pengeluaran";
+import PendaftaranAkun from "./pages/operasional/pendaftaran_akun";
 import NotFound from "./pages/notfound";
 
 export default function App() {
@@ -50,7 +51,8 @@ export default function App() {
           element={<Navigate to="/operasional/pengeluaran" replace />}
         />
         <Route path="/operasional/pengeluaran" element={<Pengeluaran />} />
-      </Route>
+        <Route path="/operasional/pendaftaran-akun" element={<PendaftaranAkun />} />
+        </Route>
 
       <Route path="*" element={<NotFound />} />
     </Routes>
