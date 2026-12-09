@@ -22,14 +22,13 @@ const menus = [
       { label: "Penjualan Telur", to: "/pemasaran/penjualan-telur" },
       { label: "Penjualan Lainnya", to: "/pemasaran/penjualan-lainnya" },
     ],
-  },
-  {
+  },  {
     label: "Operasional",
     to: "/operasional",
     icon: UserSearch,
     children: [
       { label: "Pengeluaran", to: "/operasional/pengeluaran" },
-      { label: "Gaji Karyawan", to: "/operasional/gaji-karyawan" },
+      { label: "Pendaftaran Akun", to: "/operasional/pendaftaran-akun" },
     ],
   },
 ];

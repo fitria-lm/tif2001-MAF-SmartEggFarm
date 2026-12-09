@@ -5,7 +5,7 @@ import KalkulatorPakan from "./kalkulator_pakan";
 export default function Pakan() {
   const tabs = [
     { key: "stok", label: "Stok Pakan", content: <StokPakan /> },
-    { key: "kalkulator", label: "Kalkulator Pakan", content: <KalkulatorPakan /> },
+    { key: "kalkulator", label: "Pakan Harian", content: <KalkulatorPakan /> },
   ];
 
   return (
