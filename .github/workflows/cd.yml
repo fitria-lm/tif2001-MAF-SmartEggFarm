@@ -1,12 +1,40 @@
-name: CD
+name: Smart Egg Farm - Continuous Deployment (CD)
 
 on:
   push:
-    branches: [main]
+    branches: [ main ]
+
+permissions:
+  contents: read
 
 jobs:
-  deploy:
+  deploy-production:
+    name: Deploy Backend & Frontend to Production
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - run: echo "CD berhasil dijalankan"
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Trigger Backend Deploy Hook (Render / Railway)
+        env:
+          BACKEND_DEPLOY_HOOK: ${{ secrets.BACKEND_DEPLOY_HOOK }}
+        run: |
+          if [ -n "$BACKEND_DEPLOY_HOOK" ]; then
+            curl -X POST "$BACKEND_DEPLOY_HOOK"
+            echo "Berhasil memicu deployment Backend ke produksi."
+          else
+            echo "SKIP: Secret BACKEND_DEPLOY_HOOK belum diatur di GitHub Settings."
+          fi
+
+      - name: Trigger Frontend Deploy Hook (Vercel / Netlify)
+        env:
+          FRONTEND_DEPLOY_HOOK: ${{ secrets.FRONTEND_DEPLOY_HOOK }}
+        run: |
+          if [ -n "$FRONTEND_DEPLOY_HOOK" ]; then
+            curl -X POST "$FRONTEND_DEPLOY_HOOK"
+            echo "Berhasil memicu deployment Frontend ke produksi."
+          else
+            echo "SKIP: Secret FRONTEND_DEPLOY_HOOK belum diatur di GitHub Settings."
+          fi
+          
