@@ -1,8 +1,4 @@
-# PLACEHOLDER — Continuous Deployment belum diimplementasikan.
-# File ini hanya menyediakan kerangka workflow agar struktur .github/workflows/
-# siap untuk Sprint 2. Tidak melakukan deploy apa pun.
-# Lihat: docs/ci_architecture.md → bagian "Planned (Sprint 2)".
-name: CD (Placeholder)
+name: Smart Egg Farm - Continuous Deployment (CD)
 
 on:
   push:
@@ -12,12 +8,33 @@ permissions:
   contents: read
 
 jobs:
-  deploy:
-    name: Deploy Placeholder (no-op)
+  deploy-production:
+    name: Deploy Backend & Frontend to Production
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Placeholder Step
-        run: echo "PLACEHOLDER: CD belum diimplementasikan. Deploy menyusul Sprint 2."
+      - name: Trigger Backend Deploy Hook (Render / Railway)
+        env:
+          BACKEND_DEPLOY_HOOK: ${{ secrets.BACKEND_DEPLOY_HOOK }}
+        run: |
+          if [ -n "$BACKEND_DEPLOY_HOOK" ]; then
+            curl -X POST "$BACKEND_DEPLOY_HOOK"
+            echo "Berhasil memicu deployment Backend ke produksi."
+          else
+            echo "SKIP: Secret BACKEND_DEPLOY_HOOK belum diatur di GitHub Settings."
+          fi
+
+      - name: Trigger Frontend Deploy Hook (Vercel / Netlify)
+        env:
+          FRONTEND_DEPLOY_HOOK: ${{ secrets.FRONTEND_DEPLOY_HOOK }}
+        run: |
+          if [ -n "$FRONTEND_DEPLOY_HOOK" ]; then
+            curl -X POST "$FRONTEND_DEPLOY_HOOK"
+            echo "Berhasil memicu deployment Frontend ke produksi."
+          else
+            echo "SKIP: Secret FRONTEND_DEPLOY_HOOK belum diatur di GitHub Settings."
+          fi
+          
