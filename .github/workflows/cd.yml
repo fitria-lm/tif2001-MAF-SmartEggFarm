@@ -37,3 +37,4 @@ jobs:
           else
             echo "SKIP: Secret FRONTEND_DEPLOY_HOOK belum diatur di GitHub Settings."
           fi
+          
