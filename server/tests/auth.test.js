@@ -38,7 +38,7 @@ describe("Auth API", () => {
     const res = await request(app)
       .post("/api/v1/auth/register")
       .send({ username: "mea@test.com" });
-    expect(res.statusCode).toBe(999);
+    expect(res.statusCode).toBe(400);
   });
 
   test("register: username sudah terdaftar mengembalikan 409", async () => {
