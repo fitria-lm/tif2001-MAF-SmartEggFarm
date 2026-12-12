@@ -8,6 +8,18 @@ const app = require("../src/app");
 
 process.env.JWT_SECRET = "test-secret";
 
+const buatToken = (role) =>
+  jwt.sign({ id: "1", username: "tester", role }, "test-secret", {
+    expiresIn: "1h",
+  });
+
+const dataRegister = {
+  nama: "Mea",
+  username: "mea@test.com",
+  password: "password123",
+  role: "pekerja",
+};
+
 describe("Auth API", () => {
   beforeEach(() => {
     pool.query.mockReset();
@@ -26,18 +38,29 @@ describe("Auth API", () => {
 
     const res = await request(app)
       .post("/api/v1/auth/register")
-      .send({ nama: "Mea", username: "mea@test.com", password: "password123" });
+      .set("Authorization", `Bearer ${buatToken("owner")}`)
+      .send(dataRegister);
 
     expect(res.statusCode).toBe(201);
     const hashTersimpan = pool.query.mock.calls[1][1][2];
     expect(hashTersimpan).not.toBe("password123");
     expect(await bcrypt.compare("password123", hashTersimpan)).toBe(true);
+    expect(pool.query.mock.calls[1][1][3]).toBe("pekerja");
   });
 
   test("register: field kosong mengembalikan 400", async () => {
     const res = await request(app)
       .post("/api/v1/auth/register")
+      .set("Authorization", `Bearer ${buatToken("owner")}`)
       .send({ username: "mea@test.com" });
+    expect(res.statusCode).toBe(400);
+  });
+
+  test("register: role tidak valid mengembalikan 400", async () => {
+    const res = await request(app)
+      .post("/api/v1/auth/register")
+      .set("Authorization", `Bearer ${buatToken("owner")}`)
+      .send({ ...dataRegister, role: "admin" });
     expect(res.statusCode).toBe(400);
   });
 
@@ -45,14 +68,40 @@ describe("Auth API", () => {
     pool.query.mockResolvedValueOnce({ rows: [{ id: "1" }] });
     const res = await request(app)
       .post("/api/v1/auth/register")
-      .send({ nama: "Mea", username: "mea@test.com", password: "password123" });
+      .set("Authorization", `Bearer ${buatToken("owner")}`)
+      .send(dataRegister);
     expect(res.statusCode).toBe(409);
+  });
+
+  test("register: tanpa token mengembalikan 401", async () => {
+    const res = await request(app)
+      .post("/api/v1/auth/register")
+      .send(dataRegister);
+    expect(res.statusCode).toBe(401);
+    expect(pool.query).not.toHaveBeenCalled();
+  });
+
+  test("register: token non-owner mengembalikan 403", async () => {
+    const res = await request(app)
+      .post("/api/v1/auth/register")
+      .set("Authorization", `Bearer ${buatToken("pekerja")}`)
+      .send(dataRegister);
+    expect(res.statusCode).toBe(403);
+    expect(pool.query).not.toHaveBeenCalled();
   });
 
   test("login: berhasil menerbitkan token JWT berlaku 24 jam", async () => {
     const hash = await bcrypt.hash("password123", 10);
     pool.query.mockResolvedValueOnce({
-      rows: [{ id: "1", nama: "Mea", username: "mea@test.com", password: hash }],
+      rows: [
+        {
+          id: "1",
+          nama: "Mea",
+          username: "mea@test.com",
+          password: hash,
+          role: "owner",
+        },
+      ],
     });
 
     const res = await request(app)
@@ -62,6 +111,7 @@ describe("Auth API", () => {
     expect(res.statusCode).toBe(200);
     const decoded = jwt.verify(res.body.token, "test-secret");
     expect(decoded.id).toBe("1");
+    expect(decoded.role).toBe("owner");
     expect(decoded.exp - decoded.iat).toBe(24 * 60 * 60);
   });
 
@@ -96,17 +146,18 @@ describe("Auth API", () => {
     expect(res.statusCode).toBe(500);
   });
 });
+
 // Test suite dasar validasi autentikasi Smart Egg Farm
-describe('Auth Validation Suite', () => {
-  test('Validasi format username pengguna', () => {
-    const username = 'admin@smarteggfarm.com';
+describe("Auth Validation Suite", () => {
+  test("Validasi format username pengguna", () => {
+    const username = "admin@smarteggfarm.com";
     const usernameRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     expect(usernameRegex.test(username)).toBe(true);
   });
 
-  test('Validasi peran pengguna (Admin/Karyawan/Kasir)', () => {
-    const validRoles = ['Admin', 'Karyawan Kandang', 'Kasir'];
-    const userRole = 'Karyawan Kandang';
+  test("Validasi peran pengguna (owner/pekerja/kasir)", () => {
+    const validRoles = ["owner", "pekerja", "kasir"];
+    const userRole = "pekerja";
     expect(validRoles).toContain(userRole);
   });
 });
