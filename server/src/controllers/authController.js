@@ -1,15 +1,22 @@
-
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const pool = require("../config/db");
 
+const ROLE_VALID = ["owner", "pekerja", "kasir"];
+
 const register = async (req, res) => {
   try {
-    const { nama, username, password } = req.body;
+    const { nama, username, password, role } = req.body;
 
-    if (!nama || !username || !password) {
+    if (!nama || !username || !password || !role) {
       return res.status(400).json({
-        message: "Nama, username, dan password wajib diisi"
+        message: "Nama, username, password, dan role wajib diisi"
+      });
+    }
+
+    if (!ROLE_VALID.includes(role)) {
+      return res.status(400).json({
+        message: "Role tidak valid"
       });
     }
 
@@ -29,9 +36,9 @@ const register = async (req, res) => {
     const passwordHash = await bcrypt.hash(password, 10);
 
     await pool.query(
-      `INSERT INTO users (nama, username, password)
-       VALUES ($1, $2, $3)`,
-      [nama.trim(), usernameNormal, passwordHash]
+      `INSERT INTO users (nama, username, password, role)
+       VALUES ($1, $2, $3, $4)`,
+      [nama.trim(), usernameNormal, passwordHash, role]
     );
 
     return res.status(201).json({
@@ -57,7 +64,7 @@ const login = async (req, res) => {
     }
 
     const result = await pool.query(
-      "SELECT id, nama, username, password FROM users WHERE username = $1",
+      "SELECT id, nama, username, password, role FROM users WHERE username = $1",
       [username.trim().toLowerCase()]
     );
 
@@ -74,7 +81,7 @@ const login = async (req, res) => {
     }
 
     const token = jwt.sign(
-      { id: user.id, username: user.username },
+      { id: user.id, username: user.username, role: user.role },
       process.env.JWT_SECRET,
       { expiresIn: "24h" }
     );
@@ -85,7 +92,8 @@ const login = async (req, res) => {
       user: {
         id: user.id,
         nama: user.nama,
-        username: user.username
+        username: user.username,
+        role: user.role
       }
     });
   } catch (error) {
