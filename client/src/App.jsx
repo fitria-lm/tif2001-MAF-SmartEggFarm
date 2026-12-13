@@ -1,45 +1,60 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-import Login from "./pages/Login";
-<<<<<<< HEAD
+import Login from "./pages/login";
 import MainLayout from "./components/main_layout";
 import Dashboard from "./pages/dashboard";
-import Panen from "./pages/Kandang/panen";
-import KalkulatorPakan from "./pages/Kandang/kalkulator_pakan";
-import DataPenjualan from "./pages/Penjualan/data_penjualan";
-import SettingHarga from "./pages/Penjualan/setting_harga";
-import Operasional from "./pages/operasional";
+import DataKandang from "./pages/kandang/data_kandang";
+import Panen from "./pages/kandang/panen";
+import Pakan from "./pages/kandang/pakan";
+import PenjualanTelur from "./pages/pemasaran/penjualan_telur";
+import PenjualanLainnya from "./pages/pemasaran/penjualan_lainnya";
+import Pengeluaran from "./pages/operasional/pengeluaran";
+import PendaftaranAkun from "./pages/operasional/pendaftaran_akun";
 import NotFound from "./pages/notfound";
-=======
->>>>>>> f4f7288c07bbedde41ff062300341d7ab73ced3f
 
 export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="/login" element={<Login />} />
-<<<<<<< HEAD
 
       {/* Semua halaman di dalam sini memakai sidebar */}
       <Route element={<MainLayout />}>
         <Route path="/beranda" element={<Dashboard />} />
 
-        <Route path="/kandang" element={<Navigate to="/kandang/panen" replace />} />
+        <Route
+          path="/kandang"
+          element={<Navigate to="/kandang/data-kandang" replace />}
+        />
+        <Route path="/kandang/data-kandang" element={<DataKandang />} />
         <Route path="/kandang/panen" element={<Panen />} />
-        <Route path="/kandang/kalkulator-pakan" element={<KalkulatorPakan />} />
+        <Route path="/kandang/pakan" element={<Pakan />} />
+        <Route
+          path="/kandang/kalkulator-pakan"
+          element={<Navigate to="/kandang/pakan?tab=kalkulator" replace />}
+        />
+        <Route
+          path="/pemasaran"
+          element={<Navigate to="/pemasaran/penjualan-telur" replace />}
+        />
+        <Route path="/pemasaran/penjualan-telur" element={<PenjualanTelur />} />
+        <Route
+          path="/pemasaran/penjualan-lainnya"
+          element={<PenjualanLainnya />}
+        />
+        <Route
+          path="/penjualan/*"
+          element={<Navigate to="/pemasaran" replace />}
+        />
 
-        <Route path="/penjualan" element={<Navigate to="/penjualan/data-penjualan" replace />} />
-        <Route path="/penjualan/data-penjualan" element={<DataPenjualan />} />
-        <Route path="/penjualan/setting-harga" element={<SettingHarga />} />
-
-        <Route path="/operasional" element={<Operasional />} />
-      </Route>
+        <Route
+          path="/operasional"
+          element={<Navigate to="/operasional/pengeluaran" replace />}
+        />
+        <Route path="/operasional/pengeluaran" element={<Pengeluaran />} />
+        <Route path="/operasional/pendaftaran-akun" element={<PendaftaranAkun />} />
+        </Route>
 
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }
-=======
-    </Routes>
-  );
-}
->>>>>>> f4f7288c07bbedde41ff062300341d7ab73ced3f
