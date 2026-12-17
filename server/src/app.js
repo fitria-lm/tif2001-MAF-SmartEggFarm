@@ -1,10 +1,18 @@
 const express = require("express");
+const cors = require("cors"); // BARU
 const pool = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const pengeluaranRoutes = require("./routes/pengeluaranRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
 
 const app = express();
+
+// BARU: izinkan klien (React) memanggil API ini
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
+  })
+);
 
 app.use(express.json());
 
