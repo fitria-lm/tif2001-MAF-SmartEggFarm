@@ -74,5 +74,6 @@ CREATE TABLE pengeluaran (
   jenis_bahan     VARCHAR(20),
   jumlah_kg       NUMERIC(8,2)  CHECK (jumlah_kg > 0),
   created_at      TIMESTAMPTZ   NOT NULL DEFAULT now(),
+  bukti_url       TEXT,
   updated_at      TIMESTAMPTZ   NOT NULL DEFAULT now()
 );
