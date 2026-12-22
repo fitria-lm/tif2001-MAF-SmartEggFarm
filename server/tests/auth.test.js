@@ -147,17 +147,3 @@ describe("Auth API", () => {
   });
 });
 
-// Test suite dasar validasi autentikasi Smart Egg Farm
-describe("Auth Validation Suite", () => {
-  test("Validasi format username pengguna", () => {
-    const username = "admin@smarteggfarm.com";
-    const usernameRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    expect(usernameRegex.test(username)).toBe(true);
-  });
-
-  test("Validasi peran pengguna (owner/pekerja/kasir)", () => {
-    const validRoles = ["owner", "pekerja", "kasir"];
-    const userRole = "pekerja";
-    expect(validRoles).toContain(userRole);
-  });
-});
