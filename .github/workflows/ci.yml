@@ -68,6 +68,9 @@ jobs:
       - name: Run Security Audit
         run: npm audit --audit-level=high || true
 
+      - name: Run Linter Check
+        run: npm run lint
+
       - name: Run Client Unit Tests (Vitest)
         run: npm test
 
