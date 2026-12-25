@@ -1,17 +1,20 @@
 import { useState } from "react";
 import { validateLogin } from "../utils/login_schema";
 import { useNavigate } from "react-router-dom";
-import { ScanQrCode } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { login, pesanErrorLogin } from "../services/auth_service";
 import logoMaf from "../assets/logo_maf.png";
 
 const inputClass =
   "w-full rounded-full border-2 border-gray-300 px-4 py-2 text-sm italic placeholder:text-gray-400 focus:border-primary focus:outline-none";
 
-
 function Logo({ className = "" }) {
   return (
-    <img src={logoMaf} alt="Logo MAF" className={`object-contain ${className}`} />
+    <img
+      src={logoMaf}
+      alt="Logo MAF"
+      className={`object-contain ${className}`}
+    />
   );
 }
 
@@ -22,6 +25,7 @@ export default function Login() {
   const [errors, setErrors] = useState({});
   const [pesan, setPesan] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -64,7 +68,7 @@ export default function Login() {
 
           <form
             onSubmit={handleSubmit}
-            className="relative flex flex-1 flex-col rounded-t-[40px] bg-white px-8 py-10 lg:min-h-[28rem] lg:rounded-[40px]"
+            className="relative flex flex-1 flex-col rounded-t-[40px] bg-white px-8 py-10 lg:rounded-[40px]"
           >
             <label
               htmlFor="username"
@@ -92,16 +96,31 @@ export default function Login() {
             >
               Password
             </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              value={values.password}
-              onChange={handleChange}
-              aria-invalid={Boolean(errors.password)}
-              placeholder="Masukkan password..."
-              className={inputClass}
-            />
+            <div className="relative">
+              <input
+                id="password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                value={values.password}
+                onChange={handleChange}
+                aria-invalid={Boolean(errors.password)}
+                placeholder="Masukkan password..."
+                className={`${inputClass} pr-11`}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={
+                  showPassword
+                    ? "Sembunyikan password"
+                    : "Tampilkan password"
+                }
+                aria-pressed={showPassword}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-primary focus:outline-none"
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
             {errors.password && (
               <p className="mt-1 text-xs text-red-600">{errors.password}</p>
             )}
@@ -120,21 +139,8 @@ export default function Login() {
               {loading ? "MEMPROSES..." : "LOG IN"}
             </button>
 
-            <p className="my-2 text-center text-sm italic text-gray-500">
-              atau
-            </p>
-
-            {/* Placeholder saja, fitur Scan QR belum dibuat */}
-            <button
-              type="button"
-              className="flex w-full items-center justify-center gap-3 rounded-2xl border-2 border-gray-300 py-2 text-sm font-medium text-black hover:bg-gray-50"
-            >
-              <ScanQrCode size={24} />
-              SCAN QR
-            </button>
-
             {/* Logo di bawah form (hanya mobile) */}
-            <Logo className="mx-auto mt-auto h-40 w-40 lg:hidden" />
+            <Logo className="mx-auto mt-auto h-40 w-40 pt-8 lg:hidden" />
           </form>
         </div>
       </div>
