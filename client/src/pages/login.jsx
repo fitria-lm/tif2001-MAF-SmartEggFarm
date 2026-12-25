@@ -2,20 +2,16 @@ import { useState } from "react";
 import { validateLogin } from "../utils/login_schema";
 import { useNavigate } from "react-router-dom";
 import { ScanQrCode } from "lucide-react";
+import { login, pesanErrorLogin } from "../services/auth_service";
+import logoMaf from "../assets/logo_maf.png";
 
 const inputClass =
   "w-full rounded-full border-2 border-gray-300 px-4 py-2 text-sm italic placeholder:text-gray-400 focus:border-primary focus:outline-none";
 
-// Placeholder logo. Ganti dengan <img> kalau logo sudah siap.
-function LogoPlaceholder({ className = "" }) {
+
+function Logo({ className = "" }) {
   return (
-    <div
-      className={`flex items-center justify-center rounded-2xl border-2 border-dashed border-primary-light text-center font-semibold text-primary ${className}`}
-    >
-      LOGO
-      <br />
-      Aryo Putra Farm
-    </div>
+    <img src={logoMaf} alt="Logo MAF" className={`object-contain ${className}`} />
   );
 }
 
@@ -24,26 +20,36 @@ export default function Login() {
 
   const [values, setValues] = useState({ username: "", password: "" });
   const [errors, setErrors] = useState({});
+  const [pesan, setPesan] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setValues((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setPesan("");
     const result = validateLogin(values);
     setErrors(result.errors);
     if (!result.success) return;
-    // TODO: sambungkan ke backend (tahap autentikasi). Sementara langsung ke Beranda.
-    navigate("/beranda");
+
+    setLoading(true);
+    try {
+      await login(result.data);
+      navigate("/beranda", { replace: true });
+    } catch (error) {
+      setPesan(pesanErrorLogin(error));
+      setLoading(false);
+    }
   };
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-2">
       {/* Kiri: logo (hanya desktop) */}
       <div className="hidden items-center justify-center bg-white lg:flex">
-        <LogoPlaceholder className="h-48 w-3/5 max-w-md text-2xl" />
+        <Logo className="h-auto w-4/5 max-w-lg" />
       </div>
 
       {/* Kanan: form login */}
@@ -99,11 +105,19 @@ export default function Login() {
             {errors.password && (
               <p className="mt-1 text-xs text-red-600">{errors.password}</p>
             )}
+
+            {pesan && (
+              <p role="alert" className="mt-4 text-center text-xs text-red-600">
+                {pesan}
+              </p>
+            )}
+
             <button
               type="submit"
-              className="mt-8 w-full rounded-full bg-primary py-2 text-sm font-medium text-white hover:opacity-90"
+              disabled={loading}
+              className="mt-8 w-full rounded-full bg-primary py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60"
             >
-              LOG IN
+              {loading ? "MEMPROSES..." : "LOG IN"}
             </button>
 
             <p className="my-2 text-center text-sm italic text-gray-500">
@@ -120,7 +134,7 @@ export default function Login() {
             </button>
 
             {/* Logo di bawah form (hanya mobile) */}
-            <LogoPlaceholder className="mx-auto mt-auto h-20 w-40 pt-0 text-xs lg:hidden" />
+            <Logo className="mx-auto mt-auto h-40 w-40 lg:hidden" />
           </form>
         </div>
       </div>

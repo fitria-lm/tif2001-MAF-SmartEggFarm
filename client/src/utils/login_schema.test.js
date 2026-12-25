@@ -25,12 +25,12 @@ describe("validateLogin", () => {
     expect(result.errors.username).toBe("Username minimal 3 karakter");
   });
 
-  it("menolak username lebih dari 30 karakter", () => {
+  it("menolak username lebih dari 50 karakter", () => {
     const result = validateLogin({
-      username: "a".repeat(31),
+      username: "a".repeat(51),
       password: "rahasia123",
     });
-    expect(result.errors.username).toBe("Username maksimal 30 karakter");
+    expect(result.errors.username).toBe("Username maksimal 50 karakter");
   });
 
   it("menolak password kosong", () => {
@@ -39,9 +39,9 @@ describe("validateLogin", () => {
     expect(result.errors.password).toBe("Password wajib diisi");
   });
 
-  it("menolak password kurang dari 6 karakter", () => {
-    const result = validateLogin({ username: "aryo", password: "12345" });
-    expect(result.errors.password).toBe("Password minimal 6 karakter");
+  it("menolak password kurang dari 8 karakter", () => {
+    const result = validateLogin({ username: "aryo", password: "1234567" });
+    expect(result.errors.password).toBe("Password minimal 8 karakter");
   });
 
   it("melaporkan error username dan password sekaligus", () => {

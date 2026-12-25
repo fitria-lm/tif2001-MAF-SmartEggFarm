@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import Login from "./pages/login";
 import MainLayout from "./components/main_layout";
+import ProtectedRoute from "./components/protected_route";
 import Dashboard from "./pages/dashboard";
 import DataKandang from "./pages/kandang/data_kandang";
 import Panen from "./pages/kandang/panen";
@@ -18,6 +19,7 @@ export default function App() {
       <Route path="/login" element={<Login />} />
 
       {/* Semua halaman di dalam sini memakai sidebar */}
+      <Route element={<ProtectedRoute />}>
       <Route element={<MainLayout />}>
         <Route path="/beranda" element={<Dashboard />} />
 
@@ -53,7 +55,7 @@ export default function App() {
         <Route path="/operasional/pengeluaran" element={<Pengeluaran />} />
         <Route path="/operasional/pendaftaran-akun" element={<PendaftaranAkun />} />
         </Route>
-
+        </Route>
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

@@ -1,6 +1,13 @@
 import { useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
-import { House, Warehouse, BriefcaseBusiness, UserSearch } from "lucide-react";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import {
+  House,
+  Warehouse,
+  BriefcaseBusiness,
+  UserSearch,
+  LogOut,
+} from "lucide-react";
+import { logout } from "../services/auth_service";
 
 const menus = [
   { label: "Beranda", to: "/beranda", icon: House },
@@ -41,6 +48,12 @@ const pillClass = (active) =>
 export default function Sidebar({ open, onClose }) {
   const { pathname } = useLocation();
   const [expanded, setExpanded] = useState(null);
+  const navigate = useNavigate();
+  const handleLogout = () => {
+    logout();
+    onClose();
+    navigate("/login", { replace: true });
+  };
 
   return (
     <>
@@ -111,6 +124,15 @@ export default function Sidebar({ open, onClose }) {
               </div>
             );
           })}
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="mt-4 flex w-full items-center gap-3 rounded-full border border-red-600 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50"
+          >
+            <LogOut size={20} />
+            Logout
+          </button>
         </nav>
       </aside>
     </>

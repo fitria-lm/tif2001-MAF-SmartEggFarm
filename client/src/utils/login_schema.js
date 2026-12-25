@@ -6,11 +6,11 @@ export const loginSchema = z.object({
     .trim()
     .min(1, "Username wajib diisi")
     .min(3, "Username minimal 3 karakter")
-    .max(30, "Username maksimal 30 karakter"),
+    .max(50, "Username maksimal 50 karakter"),
   password: z
     .string()
     .min(1, "Password wajib diisi")
-    .min(6, "Password minimal 6 karakter"),
+    .min(8, "Password minimal 8 karakter"),
 });
 
 // Mengembalikan { success, data, errors } dengan satu pesan error per field.
