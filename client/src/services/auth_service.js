@@ -1,16 +1,10 @@
-import axios from "axios";
+import api from "./api";
 
-const BASE_URL =
-  import.meta.env.VITE_API_BASE_URL ?? "http://localhost:5000/api/v1";
 const TOKEN_KEY = "sef_token";
 const USER_KEY = "sef_user";
 
 export async function login({ username, password }) {
-  const { data } = await axios.post(
-    `${BASE_URL}/auth/login`,
-    { username, password },
-    { timeout: 10000 },
-  );
+  const { data } = await api.post("/auth/login", { username, password });
   localStorage.setItem(TOKEN_KEY, data.token);
   localStorage.setItem(USER_KEY, JSON.stringify(data.user));
   return data.user;
@@ -25,7 +19,16 @@ export function getToken() {
   return localStorage.getItem(TOKEN_KEY);
 }
 
-// Hanya memeriksa masa berlaku. Keaslian token tetap diperiksa oleh backend.
+export function getUser() {
+  try {
+    const raw = localStorage.getItem(USER_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+// Hanya memeriksa masa berlaku. Keaslian token tetap diperiksa backend.
 export function isLoggedIn() {
   const token = getToken();
   if (!token) return false;
