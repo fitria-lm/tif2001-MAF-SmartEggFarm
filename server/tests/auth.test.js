@@ -17,7 +17,7 @@ const dataRegister = {
   nama: "Mea",
   username: "mea@test.com",
   password: "password123",
-  role: "pekerja",
+  role: "abk",
 };
 
 describe("Auth API", () => {
@@ -45,7 +45,7 @@ describe("Auth API", () => {
     const hashTersimpan = pool.query.mock.calls[1][1][2];
     expect(hashTersimpan).not.toBe("password123");
     expect(await bcrypt.compare("password123", hashTersimpan)).toBe(true);
-    expect(pool.query.mock.calls[1][1][3]).toBe("pekerja");
+    expect(pool.query.mock.calls[1][1][3]).toBe("abk");
   });
 
   test("register: field kosong mengembalikan 400", async () => {
@@ -84,7 +84,7 @@ describe("Auth API", () => {
   test("register: token non-owner mengembalikan 403", async () => {
     const res = await request(app)
       .post("/api/v1/auth/register")
-      .set("Authorization", `Bearer ${buatToken("pekerja")}`)
+      .set("Authorization", `Bearer ${buatToken("abk")}`)
       .send(dataRegister);
     expect(res.statusCode).toBe(403);
     expect(pool.query).not.toHaveBeenCalled();

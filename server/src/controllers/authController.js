@@ -2,7 +2,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const pool = require("../config/db");
 
-const ROLE_VALID = ["owner", "pekerja", "kasir"];
+const ROLE_VALID = ["owner", "abk", "kasir"];
 
 const register = async (req, res) => {
   try {
