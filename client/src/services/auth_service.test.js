@@ -1,5 +1,11 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { isLoggedIn, logout, getToken, pesanErrorLogin } from "./auth_service";
+import {
+  isLoggedIn,
+  logout,
+  getToken,
+  getUser,
+  pesanErrorLogin,
+} from "./auth_service";
 
 const simpanan = new Map();
 vi.stubGlobal("localStorage", {
@@ -8,7 +14,6 @@ vi.stubGlobal("localStorage", {
   removeItem: (key) => simpanan.delete(key),
 });
 
-// Token tiruan, hanya bagian payload yang dibaca.
 const buatToken = (exp) => `x.${btoa(JSON.stringify({ exp }))}.y`;
 const sekarang = () => Math.floor(Date.now() / 1000);
 
@@ -36,16 +41,39 @@ describe("isLoggedIn", () => {
 });
 
 describe("logout", () => {
-  it("menghapus token", () => {
+  it("menghapus token dan user", () => {
     localStorage.setItem("sef_token", buatToken(sekarang() + 60));
+    localStorage.setItem("sef_user", JSON.stringify({ role: "owner" }));
     logout();
     expect(getToken()).toBeNull();
+    expect(getUser()).toBeNull();
+  });
+});
+
+describe("getUser", () => {
+  it("mengembalikan null jika tidak tersimpan", () => {
+    expect(getUser()).toBeNull();
+  });
+
+  it("mengembalikan objek user jika valid", () => {
+    localStorage.setItem(
+      "sef_user",
+      JSON.stringify({ role: "owner", nama: "Aryo" }),
+    );
+    expect(getUser()).toEqual({ role: "owner", nama: "Aryo" });
+  });
+
+  it("mengembalikan null jika JSON rusak", () => {
+    localStorage.setItem("sef_user", "bukan-json");
+    expect(getUser()).toBeNull();
   });
 });
 
 describe("pesanErrorLogin", () => {
   it("memakai pesan dari server", () => {
-    const error = { response: { data: { message: "Username atau password salah" } } };
+    const error = {
+      response: { data: { message: "Username atau password salah" } },
+    };
     expect(pesanErrorLogin(error)).toBe("Username atau password salah");
   });
 
