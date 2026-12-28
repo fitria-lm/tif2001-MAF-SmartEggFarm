@@ -32,7 +32,8 @@ const daftar = async (req, res) => {
     }
     if (req.query.kategori) {
       nilai.push(req.query.kategori);
-      kondisi.push(`kategori = $${nilai.length}`);
+      // LOWER di kedua sisi agar filter tidak membedakan huruf besar dan kecil
+      kondisi.push(`LOWER(kategori) = LOWER($${nilai.length})`);
     }
     const where = kondisi.length ? `WHERE ${kondisi.join(" AND ")}` : "";
 
